@@ -1,7 +1,18 @@
 import express from "express";
-import { sendReservation } from "../controller/reservation.js";
+
 const router = express.Router();
 
-router.post("/send", sendReservation);
+// POST /api/v1/reservation/send
+router.post("/send", (req, res) => {
+  const { firstName, lastName, email, phone, date, time } = req.body;
+
+  // Here you can save to DB if needed
+  console.log("Reservation received:", req.body);
+
+  res.json({
+    success: true,
+    message: `Reservation received for ${firstName} ${lastName}`,
+  });
+});
 
 export default router;

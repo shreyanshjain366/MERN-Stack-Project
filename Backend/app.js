@@ -1,28 +1,30 @@
 import express from "express";
-import cors from "cors";
 import dotenv from "dotenv";
-import { dbConnection } from "./database/dbConnection.js";
-import { errorMiddleware } from "./error/error.js";
-import reservationRouter from './routes/reservationRoutes.js'
+import reservationRoutes from "./routes/reservationRoutes.js";
 
 const app = express();
-dotenv.config({path: "./config/config.env"});
+dotenv.config({ path: "./config/config.env" });
 
-app.use(
-    cors({
-    origin: [process.env.FRONTEND_URL],
-    methods: ["POST"],
-    credentials:true,
-})
-);
-
+// Body parser
 app.use(express.json());
-app.use(express.urlencoded({extended: true}));
-app.use('/api/v1/reservation',reservationRouter)
+app.use(express.urlencoded({ extended: true }));
 
+// ✅ CORS middleware
+app.use((req, res, next) => {
+  const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:3000";
+  res.header("Access-Control-Allow-Origin", allowedOrigin);
+  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.header("Access-Control-Allow-Credentials", "true");
 
-dbConnection();
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(200);
+  }
 
-app.use(errorMiddleware);
+  next();
+});
+
+// Routes
+app.use("/api/v1/reservation", reservationRoutes);
 
 export default app;
